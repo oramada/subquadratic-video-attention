@@ -1,4 +1,8 @@
-# CPU scaling
+# Attention benchmarks
+
+[Run the GPU benchmark](../docs/kernels.md#measure-runtime-and-peak-memory) for P128, motion, hierarchy and dense SDPA.
+
+## CPU scaling
 
 The [recorded run](cpu.json) measures the public PyTorch implementations on synthetic inputs.
 Every operator receives the same full query, key and value tensors at a given length.
@@ -7,7 +11,7 @@ and slowest call. The memory panel shows each process's maximum resident set siz
 
 ![Time and peak resident memory for three attention operators at eight sequence lengths](../docs/assets/scaling.png)
 
-## Protocol
+### Protocol
 
 - Apple M4 Pro, four PyTorch CPU threads, Python 3.12.12 and PyTorch 2.16.0.
 - One clip, one head, 32 channels, FP32, grid `(N / 64, 8, 8)`, seed 2026.

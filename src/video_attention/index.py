@@ -194,7 +194,7 @@ class ContentIndex:
         self.leaves = lists
 
     @torch.no_grad()
-    def select(self, queries: Tensor) -> Tensor:
+    def select(self, queries: Tensor, *, triton: bool = False) -> Tensor:
         """Return [queries, topk] distinct token IDs ranked by original dot product."""
         if queries.ndim != 2 or queries.size(1) != self.keys.size(1):
             raise ValueError("queries must have shape [queries, key channels]")
@@ -218,6 +218,16 @@ class ContentIndex:
             raise ValueError(
                 "too few distinct candidates; increase probes or beam, or reduce topk"
             )
-        logits = torch.einsum("qd,qkd->qk", q, self.keys[ids.clamp_min(0)])
+        if triton:
+            from .kernels import require_triton
+
+            require_triton(q)
+            from .kernels.hierarchy import indirect_logits
+
+            logits = indirect_logits(
+                q[None, None], self.keys[None, None], ids.clamp_min(0)[None, None]
+            )[0, 0]
+        else:
+            logits = torch.einsum("qd,qkd->qk", q, self.keys[ids.clamp_min(0)])
         ranks = logits.masked_fill(~valid, -torch.inf).topk(cfg.topk).indices
         return ids.gather(1, ranks)

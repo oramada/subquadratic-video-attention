@@ -138,12 +138,21 @@ class MotionState:
         """Differentiable scores for sampled queries against all groups."""
         return (self.query[rows] @ self.groups.T) * self.scale
 
-    def select(self, rows: slice | Tensor, max_groups: int, topk: int) -> Tensor:
+    def select(
+        self, rows: slice | Tensor, max_groups: int, topk: int, *, triton: bool = False
+    ) -> Tensor:
         """Rank groups, expand in order, and use -1 for any short final group."""
         width = self.group_width
         # One extra group can fill a short last group if the budget permits.
         count = min(len(self.groups), max_groups, math.ceil(topk / width) + 1)
         groups = self.scores(rows).topk(count).indices
+        if triton:
+            from .kernels import require_triton
+
+            require_triton(self.query)
+            from .kernels.motion import expand_groups
+
+            return expand_groups(groups, len(self.key), width, topk)
         offsets = torch.arange(width, device=groups.device)
         ids = (groups[..., None] * width + offsets).flatten(1)
         valid = ids < len(self.key)
@@ -256,7 +265,9 @@ class MotionAttention(nn.Module):
             group_width,
         )
 
-    def _clip(self, q: Tensor, k: Tensor, v: Tensor, grid: Grid, chunk_size: int) -> Tensor:
+    def _clip(
+        self, q: Tensor, k: Tensor, v: Tensor, grid: Grid, chunk_size: int, triton: bool
+    ) -> Tensor:
         cfg = self.config
         state = self.prepare(k, grid)
         local = _local_ids(grid, cfg.radius, q.device)
@@ -271,7 +282,32 @@ class MotionAttention(nn.Module):
         for start in range(0, q.size(1), chunk_size):
             rows = slice(start, start + chunk_size)
             query = q[:, rows] / math.sqrt(self.head_dim)
-            routed = state.select(rows, cfg.max_groups, cfg.routed_keys)
+            routed = state.select(rows, cfg.max_groups, cfg.routed_keys, triton=triton)
+            if triton:
+                from .kernels.motion import motion_reduce
+
+                def pool_args(slots, count, query=query):
+                    scores = query @ slots[..., : self.head_dim].transpose(1, 2)
+                    best, ids = scores.topk(min(count, slots.size(1)))
+                    return best[None], ids[None], slots[None, ..., self.head_dim :]
+
+                output.append(
+                    motion_reduce(
+                        routed,
+                        q[None, :, rows],
+                        k[None],
+                        v[None],
+                        local[rows].clamp_min(0),
+                        local[rows] >= 0,
+                        *pool_args(objects, cfg.object_topk),
+                        *pool_args(memory, cfg.memory_slots),
+                        scales,
+                        self.family_bias,
+                        self.head_dim**-0.5,
+                        cfg.cap,
+                    )[0]
+                )
+                continue
             scores, values = [], []
             for family, ids in ((0, local[rows]), (3, routed)):
                 safe = ids.clamp_min(0)
@@ -300,7 +336,14 @@ class MotionAttention(nn.Module):
         return torch.cat(output, dim=1)
 
     def forward(
-        self, q: Tensor, k: Tensor, v: Tensor, grid: Grid, *, chunk_size: int = 32
+        self,
+        q: Tensor,
+        k: Tensor,
+        v: Tensor,
+        grid: Grid,
+        *,
+        chunk_size: int = 32,
+        triton: bool = False,
     ) -> Tensor:
         """Apply the motion route to [batch, heads, tokens, channels] tensors."""
         check_inputs(q, k, v, grid, chunk_size)
@@ -308,9 +351,17 @@ class MotionAttention(nn.Module):
             raise ValueError("motion attention requires matching full-grid q and k at head_dim")
         if self.family_bias.device != k.device:
             raise ValueError("move the motion module to the input device first")
+        if triton:
+            from .kernels import require_triton
+
+            require_triton(q)
+            if v.shape != k.shape or q.dtype == torch.float64:
+                raise ValueError(
+                    "Motion Triton reduction requires matching K/V and at most FP32"
+                )
         dtype = torch.float64 if q.dtype == torch.float64 else torch.float32
         results = [
-            self._clip(qi.to(dtype), ki.to(dtype), vi.to(dtype), grid, chunk_size)
+            self._clip(qi.to(dtype), ki.to(dtype), vi.to(dtype), grid, chunk_size, triton)
             for qi, ki, vi in zip(q, k, v, strict=True)
         ]
         return torch.stack(results).to(v.dtype)

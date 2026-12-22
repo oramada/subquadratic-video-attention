@@ -41,11 +41,52 @@ def _reduce(
     tree: VideoTree,
     levels: list[Tensor],
     policy: Refinement,
+    triton: bool = False,
 ) -> Tensor:
     d = q.size(-1)
     scaled = q / math.sqrt(d)
+    # The fused reducer uses a common partition for all queries in a tile.
+    # Adaptive frontiers continue to use the general reduction below.
+    depth = min(policy.start_depth, len(levels) - 1)
+    if (
+        triton
+        and (policy.start_depth == policy.max_depth or not policy.splits)
+        and d == v.size(-1) == 128
+        and 0 < selected.size(1) <= 512
+        and len(levels[depth]) <= 256
+    ):
+        from .kernels.hierarchy import unified_implicit_hierarchy
+
+        homes = tree.ancestors(selected)[depth]
+        totals = levels[depth]
+        sums = totals[None, :, : d + 1].expand(len(q), -1, -1).clone()
+        terms = torch.cat((q.new_ones(*selected.shape, 1), k[selected]), dim=-1)
+        sums.scatter_add_(1, homes[..., None].expand_as(terms), -terms)
+        counts = sums[..., 0]
+        means = sums[..., 1:] / counts.clamp_min(1)[..., None]
+        mass = torch.einsum("qd,qrd->qr", scaled, means) + counts.log()
+        return unified_implicit_hierarchy(
+            q[None, None],
+            k[None, None],
+            v[None, None],
+            selected[None, None],
+            homes[None, None],
+            mass[None, None],
+            totals[None, None, :, -d:],
+            counts[None, None],
+            q.new_ones(1, d),
+            q.new_zeros(1, d),
+        )[0, 0]
+
     keys, values = k[selected], v[selected]
-    logits = [torch.einsum("qd,qkd->qk", scaled, keys)]
+    if triton and selected.size(1):
+        from .kernels.hierarchy import indirect_logits
+
+        logits = [
+            indirect_logits(scaled[None, None], k[None, None], selected[None, None])[0, 0]
+        ]
+    else:
+        logits = [torch.einsum("qd,qkd->qk", scaled, keys)]
     vectors = [values]
     if selected.size(1) == len(k):
         return torch.einsum("qk,qkd->qd", logits[0].softmax(1), values)
@@ -97,6 +138,7 @@ def hierarchical_attention(
     refinement: Refinement = Refinement(),
     selected: Tensor | None = None,
     chunk_size: int = 32,
+    triton: bool = False,
 ) -> Tensor:
     """Attend over a full key grid, optionally using a fixed selection for ablations.
 
@@ -124,6 +166,12 @@ def hierarchical_attention(
         if (selected.sort().values.diff(dim=-1) == 0).any():
             raise ValueError("selected indices must be distinct within each row")
 
+    if triton:
+        from .kernels import require_triton
+
+        require_triton(q)
+        if q.dtype == torch.float64:
+            raise ValueError("Triton retrieval supports up to FP32")
     dtype = torch.float64 if q.dtype == torch.float64 else torch.float32
     outputs = []
     for batch in range(q.size(0)):
@@ -137,8 +185,12 @@ def hierarchical_attention(
                 rows = slice(offset, offset + chunk_size)
                 queries = q[batch, head, rows].to(dtype)
                 ids = (
-                    index.select(queries) if index is not None else selected[batch, head, rows]
+                    index.select(queries, triton=triton)
+                    if index is not None
+                    else selected[batch, head, rows]
                 )
-                pieces.append(_reduce(queries, keys, values, ids, tree, levels, refinement))
+                pieces.append(
+                    _reduce(queries, keys, values, ids, tree, levels, refinement, triton)
+                )
             outputs.append(torch.cat(pieces))
     return torch.stack(outputs).view(*q.shape[:3], v.size(-1)).to(v.dtype)

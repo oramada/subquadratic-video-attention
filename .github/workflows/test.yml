@@ -52,3 +52,11 @@ jobs:
           python -m pip install ".[generate]"
           sva-generate --help
           python -m pytest -q tests/test_ltx25_pipeline.py
+      - name: Check research kernels with the Triton CPU interpreter
+        if: matrix.python == '3.12'
+        env:
+          TRITON_INTERPRET: "1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          python -m pytest -q tests/test_kernels.py
+          python benchmarks/gpu_attention.py --help

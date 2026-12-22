@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/version-0.3.0-075985" alt="Release v0.3.0"></a>
+  <a href="https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/version-0.4.0-075985" alt="Release v0.4.0"></a>
   <a href="https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5"><img src="https://img.shields.io/badge/Hugging%20Face-weights-007e80" alt="Hugging Face weights"></a>
   <a href="https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml"><img src="https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
 </p>
@@ -17,7 +17,7 @@
 processes 43,440 tokens per shot. Dense attention scores 1.89 billion pairs per head.
 These PyTorch examples explore two ways to keep the whole shot in view while scoring fewer pairs.
 
-[Generate a video](#generate-a-video) · [Try it on CPU](#quickstart) · [Load pretrained weights](#ltx-25-checkpoints) · [Results](#results-from-the-paper) · [Documentation](docs/README.md) · [Citation](#citation)
+[Generate a video](#generate-a-video) · [Research kernels](docs/kernels.md) · [Try it on CPU](#quickstart) · [Load pretrained weights](#ltx-25-checkpoints) · [Results](#results-from-the-paper) · [Documentation](docs/README.md) · [Citation](#citation)
 
 | Lighthouse | Cherry blossoms | Jellyfish |
 | :---: | :---: | :---: |
@@ -46,6 +46,15 @@ For a shorter test, add `--frames 25 --width 384 --height 256`.
 
 [Generation options, hardware and limits](docs/generate.md) · [P128 implementation](src/video_attention/ltx25.py)
 
+## Research kernels
+
+On supported Linux NVIDIA GPUs, the generator automatically uses Triton for P128.
+It checks the kernels against PyTorch before downloading the backbone. Apple Silicon
+uses the portable PyTorch path. Select `--backend triton-cub` for the optional CUDA
+radix sorter or `--backend torch` to run the reference.
+
+[Kernel and experiment guide](docs/kernels.md) · [Triton and CUDA source](src/video_attention/kernels) · [GPU benchmark](docs/kernels.md#measure-runtime-and-peak-memory) · [Parity tests](tests/test_kernels.py)
+
 ## Results from the paper
 
 | Experiment | Result | What was held fixed |
@@ -58,7 +67,7 @@ The hierarchical model completed a separate one-minute lighthouse shot. The scen
 so their timings cannot be compared directly. NMSE divides the total squared output error
 by the total squared magnitude of the reference.
 
-[Method and equations](docs/methods.md) · [14 measurement tables](results/README.md) · [Release v0.3.0](https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.3.0)
+[Method and equations](docs/methods.md) · [14 measurement tables](results/README.md) · [Release v0.4.0](https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.4.0)
 
 ## Quickstart
 

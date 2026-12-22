@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subquadratic-video-attention"
-version = "0.3.0"
+version = "0.4.0"
 description = "PyTorch reference operators for Subquadratic Attention for Minute-Scale Video Generation"
 authors = [{name = "Omar Ramadan"}]
 requires-python = ">=3.10"
@@ -15,7 +15,10 @@ dependencies = ["torch>=2.4"]
 sva-generate = "video_attention.generate:main"
 
 [project.optional-dependencies]
+kernels = ["triton>=3.4; sys_platform == 'linux'", "ninja>=1.11"]
 generate = [
+    "triton>=3.4; sys_platform == 'linux'",
+    "ninja>=1.11; sys_platform == 'linux'",
     "huggingface_hub>=1.0",
     "safetensors>=0.4.3",
     "transformers==5.14.1",
@@ -44,3 +47,6 @@ ignore = ["E501"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["video_attention.index.SearchConfig", "video_attention.geometry.Refinement", "video_attention.motion.MotionConfig"]
+
+[tool.setuptools.package-data]
+"video_attention.kernels" = ["*.cu"]

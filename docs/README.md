@@ -9,6 +9,7 @@
 
 ## Methods and measurements
 
+- [Research kernels, NVIDIA setup and GPU benchmarks](kernels.md)
 - [Motion routing, hierarchical attention and the partition proof](methods.md)
 - [The three demo clips and their provenance](demo.md)
 - [Paper measurements and experimental controls](../results/README.md)

@@ -1,4 +1,4 @@
-"""Portable P128 video self-attention for the two-stage LTX-2.5 distilled model."""
+"""P128 video self-attention for the two-stage LTX-2.5 distilled model."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from functools import partial
 import torch
 from torch import Tensor
 from torch.nn.functional import normalize
+
+from .kernels import resolve_backend
 
 
 def grouped_attention(
@@ -65,7 +67,8 @@ class P128:
     width = 128
     passes = 11
 
-    def __init__(self, weights: dict[str, Tensor]):
+    def __init__(self, weights: dict[str, Tensor], backend: str = "auto"):
+        self.backend = backend
         self.weights = weights
         self.calls = [0] * self.layers
 
@@ -97,15 +100,23 @@ class P128:
         if heads != self.heads or q.shape != (1, q.size(1), heads * self.width):
             raise ValueError(f"Unexpected LTX-2.5 video attention shape {q.shape}")
 
+        backend = resolve_backend(q.device, self.backend)
+        operator = grouped_attention
+        if backend != "torch":
+            from .kernels.grouped import grouped_attention as triton_grouped
+
+            operator = partial(triton_grouped, cub=backend == "triton-cub")
+
         def split(x):
-            return x[0].reshape(-1, heads, self.width).transpose(0, 1).float()
+            field = x[0].reshape(-1, heads, self.width).transpose(0, 1)
+            return field.float() if backend == "torch" else field.contiguous()
 
         def weight(name):
             return self.weights[f"layer_{layer:02d}.{name}"].to(
                 device=q.device, dtype=torch.float32
             )
 
-        output = grouped_attention(
+        output = operator(
             split(q),
             split(k),
             split(v),

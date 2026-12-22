@@ -47,6 +47,7 @@ sva-generate --prompt "A brass pocket watch ticks in the morning light." --seed 
 | `--frames` | 121 | Use 8n + 1 frames at 24 fps, from 9 through 481. Try 25 for a short test. |
 | `--width`, `--height` | 640, 384 | Use multiples of 64, at least 192 pixels per side. |
 | `--seed` | 42 | Fix the initial noise. Results may vary across devices. |
+| `--backend` | `auto` | [Select PyTorch, Triton or Triton with CUDA radix sorting](kernels.md). |
 | `--offload` | `disk` | Use `cpu` with ample system RAM or `none` when the full transformer and activations fit on the GPU. |
 | `--download-only` | Off | Cache the required files and exit. Works without a GPU. |
 
@@ -72,7 +73,7 @@ within 512 latent tokens. The video limit is
 These limits keep cross-modal attention inside the measured short-clip regime.
 The overflow adapters, P60 baseline and experimental five-call LoRA are unused.
 
-This PyTorch implementation processes small groups of queries at a time. It scores
-all keys in each group before masking, so arithmetic remains quadratic. The paper's
-optimized kernel timings and the separate [minute-long demo clips](demo.md) do not
-describe this command.
+Linux NVIDIA GPUs with compute capability 8.0 or higher use [Triton kernels](kernels.md)
+when available. The portable PyTorch path scores all keys in each tile before masking,
+so its arithmetic remains quadratic. The paper's recorded timings and the separate
+[minute-long demo clips](demo.md) describe different experiments.

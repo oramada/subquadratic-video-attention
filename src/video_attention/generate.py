@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 
 from .checkpoints import load_checkpoint
+from .kernels import BACKENDS, resolve_backend
 from .ltx25 import P128
 
 BASE_MODEL = "Lightricks/LTX-2.5"
@@ -127,10 +128,10 @@ def render(args, target, weights, paths):
         device=target,
         offload_mode=OffloadMode(args.offload),
     )
-    p128 = P128(weights)
+    p128 = P128(weights, backend=args.backend)
     p128.install(pipeline)
     print(
-        f"Rendering {args.frames} frames at {args.width}x{args.height} on {target} with P128…",
+        f"Rendering {args.frames} frames at {args.width}x{args.height} on {target} with P128 ({args.backend})…",
         flush=True,
     )
     video, audio, frames, tiling = pipeline(
@@ -154,6 +155,12 @@ def render(args, target, weights, paths):
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
+    parser.add_argument(
+        "--backend",
+        choices=BACKENDS,
+        default="auto",
+        help="P128 implementation. Auto prefers Triton on supported NVIDIA GPUs",
     )
     parser.add_argument("--prompt", help="Scene, camera motion and sound")
     parser.add_argument(
@@ -198,6 +205,11 @@ def main(argv=None):
     try:
         if not args.download_only:
             target = device()
+            args.backend = resolve_backend(target, args.backend)
+            if args.backend.startswith("triton"):
+                from .kernels.grouped import check_backend
+
+                check_backend(target, cub=args.backend == "triton-cub")
             args.output.parent.mkdir(parents=True, exist_ok=True)
         weights, paths = download()
         if args.download_only:

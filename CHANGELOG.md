@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## [v0.4.0 · Research kernels](https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.4.0)
+
+- Run P128 with Triton histogram grouping, exact grouped attention, partition merging and counted-centroid correction. The CUDA segmented radix sorter is optional.
+- Choose the [backend](docs/kernels.md) automatically or explicitly. Check BF16 parity on the target GPU before rendering.
+- Run motion routing and hierarchical retrieval with Triton and compare runtime, peak allocation and numerical error with the [GPU benchmark](benchmarks/gpu_attention.py).
 
 - [Generate an MP4 with audio](docs/generate.md) using the `sva-generate` command. It downloads the distilled LTX-2.5 components and P128 weights from Hugging Face, then checks all 528 video self-attention calls.
 
