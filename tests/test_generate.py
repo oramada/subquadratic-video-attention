@@ -112,14 +112,13 @@ def test_download_only_uses_pinned_files_without_gpu(monkeypatch, tmp_path):
 
 
 def test_gated_base_model_access(monkeypatch):
-    import httpx
     import huggingface_hub
     from huggingface_hub.errors import GatedRepoError
 
     def denied(*args, **kwargs):
         raise GatedRepoError(
             "Access required",
-            response=httpx.Response(403, request=httpx.Request("GET", "https://example.org")),
+            response=SimpleNamespace(headers={}, request=None, status_code=403),
         )
 
     monkeypatch.setattr(generate, "load_checkpoint", lambda name: ({}, {}))
