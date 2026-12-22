@@ -4,43 +4,7 @@ The input grid contains latent positions. For the paper's 640 × 384 video, each
 latent time contains 12 × 20 positions. The 60-second grid is (181, 12, 20) and the 120-second
 grid is (361, 12, 20). Both operators are bidirectional. Neither implements causal masking.
 
-## Algorithm 1 · Motion routing
-
-[MotionAttention](../src/video_attention/motion.py) computes a route for each clip independently.
-Keys averaged across heads supply identity features and foreground probabilities. Two learned
-anchors are updated three times over all tokens. The foreground-weighted assignments produce
-both per-time observations and two appearance pools spanning the shot.
-
-The first two observations initialize each trajectory. At later times a GRU predicts a velocity
-increment and a gate on the position error. Each token interpolates the two predicted tracks
-using its assignments. The routing descriptor has 256 identity channels, two assignments,
-three coordinates, two positions, two velocities and one foreground probability.
-
-The two rank-32 projections score groups of $\lceil\sqrt n\rceil$ consecutive keys. Up to 32
-groups supply up to 1,536 positions. Padding in the final group is excluded. Each head separately
-scores the routed keys, local neighbors along the three grid axes, object slots and memory
-slots. A learned scale and offset per source precede the final cap and joint softmax. A token
-can contribute through a route and a pool.
-
-The reference reducer starts with unit scales and zero offsets. Its default local radius is
-three, with up to eight of twelve object slots and eight memory slots. The remaining object
-pools and the memory pools average contiguous intervals. The reference implements the active
-sequence-clustering path and omits unused training heads and checkpoint-loading code.
-
-### Training signals
-
-`model.prepare(keys, grid)` accepts one clip shaped `[heads, tokens, channels]`.
-It returns a [MotionState](../src/video_attention/motion.py) with assignments, foreground
-probabilities, predicted positions and velocities, and routing features. Use
-`state.scores(rows)` for differentiable query-to-group scores. Hard group selection returns
-indices, so the attention output alone cannot train the routing projections through this choice.
-Motion consumes detached identity observations. The router consumes detached descriptors.
-
-[The crossing example](../examples/motion.py) uses known labels, position targets and a teacher
-based on same-object counts. This small teaching example omits the paper's staged training on
-controlled scenes and its later calibration on two-minute segments.
-
-## Algorithm 2 · Hierarchical attention
+## Hierarchical attention
 
 [ContentIndex](../src/video_attention/index.py) operates on one head. It clusters normalized
 keys, assigns two distinct prototype addresses per key, and subdivides oversized lists. Each
@@ -85,7 +49,7 @@ equal-width comparison.
 
 ### One split
 
-The appendix uses a single selected term with logit 2 and value 1. The other four keys
+This example uses a single selected term with logit 2 and value 1. The other four keys
 start in one cell. Its mass is 4 and its mean value is 1. A split separates the two
 equal-logit pairs and recovers the dense output.
 
@@ -103,6 +67,42 @@ for depth in (0, 1):
     )
     print(round(y.item(), 3))  # 1.0, then 1.347
 ```
+
+## Motion routing experiment
+
+[MotionAttention](../src/video_attention/motion.py) computes a route for each clip independently.
+Keys averaged across heads supply identity features and foreground probabilities. Two learned
+anchors are updated three times over all tokens. The foreground-weighted assignments produce
+both per-time observations and two appearance pools spanning the shot.
+
+The first two observations initialize each trajectory. At later times a GRU predicts a velocity
+increment and a gate on the position error. Each token interpolates the two predicted tracks
+using its assignments. The routing descriptor has 256 identity channels, two assignments,
+three coordinates, two positions, two velocities and one foreground probability.
+
+The two rank-32 projections score groups of $\lceil\sqrt n\rceil$ consecutive keys. Up to 32
+groups supply up to 1,536 positions. Padding in the final group is excluded. Each head separately
+scores the routed keys, local neighbors along the three grid axes, object slots and memory
+slots. A learned scale and offset per source precede the final cap and joint softmax. A token
+can contribute through a route and a pool.
+
+The reference reducer starts with unit scales and zero offsets. Its default local radius is
+three, with up to eight of twelve object slots and eight memory slots. The remaining object
+pools and the memory pools average contiguous intervals. The reference implements the active
+sequence-clustering path and omits unused training heads and checkpoint-loading code.
+
+### Training signals
+
+`model.prepare(keys, grid)` accepts one clip shaped `[heads, tokens, channels]`.
+It returns a [MotionState](../src/video_attention/motion.py) with assignments, foreground
+probabilities, predicted positions and velocities, and routing features. Use
+`state.scores(rows)` for differentiable query-to-group scores. Hard group selection returns
+indices, so the attention output alone cannot train the routing projections through this choice.
+Motion consumes detached identity observations. The router consumes detached descriptors.
+
+[The crossing example](../examples/motion.py) uses known labels, position targets and a teacher
+based on same-object counts. This small teaching example omits the paper's staged training on
+controlled scenes and its later calibration on two-minute segments.
 
 ## Cost and numerical behavior
 

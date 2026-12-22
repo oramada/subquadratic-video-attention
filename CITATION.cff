@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying preprint when using this code."
-title: "Subquadratic Attention for Minute-Scale Video Generation"
+title: "Beyond Top-K: Adaptive Spatiotemporal Summaries for Long-Video Attention"
 authors:
   - family-names: Ramadan
     given-names: Omar
@@ -9,7 +9,7 @@ version: 0.4.0
 repository-code: "https://github.com/oramada/subquadratic-video-attention"
 preferred-citation:
   type: unpublished
-  title: "Subquadratic Attention for Minute-Scale Video Generation"
+  title: "Beyond Top-K: Adaptive Spatiotemporal Summaries for Long-Video Attention"
   authors:
     - family-names: Ramadan
       given-names: Omar

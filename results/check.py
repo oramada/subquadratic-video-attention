@@ -23,6 +23,19 @@ def report(label: str, observed: float, expected: float, decimals: int = 1) -> N
 
 
 def check() -> None:
+    nmse = {row["method"]: float(row["nmse"]) for row in read("oracle")}
+    top_only = nmse["per-head selected only K=3072"]
+    report(
+        "Top-3072 NMSE / NMSE with 3072 keys and 256 summaries",
+        top_only / nmse["centroid K=3072"],
+        19.5,
+    )
+    report(
+        "Top-3072 NMSE / NMSE with 512 keys and 256 summaries",
+        top_only / nmse["centroid K=512"],
+        5.2,
+    )
+
     renders = {row["variant"]: row for row in read("renders")}
     seconds = reduction(renders["control"]["seconds"], renders["motion"]["seconds"])
     report("Elapsed time reduction vs. sparse control (%)", seconds, 32.5)

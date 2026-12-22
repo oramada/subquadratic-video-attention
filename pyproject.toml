@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "subquadratic-video-attention"
 version = "0.4.0"
-description = "PyTorch reference operators for Subquadratic Attention for Minute-Scale Video Generation"
+description = "PyTorch reference operators for Beyond Top-K: Adaptive Spatiotemporal Summaries for Long-Video Attention"
 authors = [{name = "Omar Ramadan"}]
 requires-python = ">=3.10"
 readme = "README.md"

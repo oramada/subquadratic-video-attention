@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="252" viewBox="0 0 960 252" role="img" aria-labelledby="title desc">
+  <title id="title">What happens to keys outside the top K?</title>
+  <desc id="desc">Every row ranks all 86,640 keys. The bars measure the normalized mean squared error in the attention output. Shorter bars are better.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; font-size: 20px; fill: #123650 }
+    .label { font-size: 18px; font-weight: 700; fill: #435f72 }
+    .bold { font-weight: 700 }
+    .green { font-weight: 700; fill: #006d69 }
+    .white { fill: #fff; font-weight: 700 }
+  </style>
+  <rect width="960" height="252" rx="14" fill="#f5f9fb"/>
+  <text x="93" y="36" class="label" text-anchor="middle">Individual keys</text>
+  <text x="238" y="36" class="label" text-anchor="middle">Summaries</text>
+  <text x="328" y="36" class="label" text-anchor="start">Attention NMSE</text>
+  <text x="930" y="36" class="label" text-anchor="end">Lower is better</text>
+  <path d="M28 50H932 M328 57V235" stroke="#b4c9d5" stroke-width="1.5"/>
+  <text x="93" y="87" class="bold" text-anchor="middle">3,072</text>
+  <text x="238" y="87" class="bold" text-anchor="middle">0</text>
+  <rect x="329" y="68" width="479.528" height="24" rx="5" fill="#204b70"/>
+  <text x="930" y="87" class="bold" text-anchor="end">0.15878</text>
+  <text x="93" y="132" class="green" text-anchor="middle">3,072</text>
+  <text x="238" y="132" class="green" text-anchor="middle">256</text>
+  <rect x="329" y="113" width="24.628" height="24" rx="5" fill="#007d75"/>
+  <text x="930" y="132" class="green" text-anchor="end">0.00816</text>
+  <text x="93" y="177" class="bold" text-anchor="middle">1,536</text>
+  <text x="238" y="177" class="bold" text-anchor="middle">256</text>
+  <rect x="329" y="158" width="44.557" height="24" rx="5" fill="#78a3b4"/>
+  <text x="930" y="177" class="bold" text-anchor="end">0.01475</text>
+  <text x="93" y="222" class="bold" text-anchor="middle">512</text>
+  <text x="238" y="222" class="bold" text-anchor="middle">256</text>
+  <rect x="329" y="203" width="92.34" height="24" rx="5" fill="#78a3b4"/>
+  <text x="930" y="222" class="bold" text-anchor="end">0.03058</text>
+</svg>

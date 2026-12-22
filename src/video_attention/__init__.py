@@ -1,4 +1,4 @@
-"""Reference operators for Subquadratic Attention for Minute-Scale Video Generation."""
+"""Reference operators for long-video attention with adaptive spatiotemporal summaries."""
 
 from .geometry import Refinement, VideoTree
 from .hierarchical import hierarchical_attention
