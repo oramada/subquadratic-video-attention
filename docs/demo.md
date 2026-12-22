@@ -6,7 +6,12 @@
 
 The three author-supplied clips play in parallel at their original speed. Each panel is
 640 × 384 pixels. The full-resolution H.264 video contains 1,440 frames at 24 fps, with a shared
-timer and progress line below the images. The README preview samples the same minute at 5 fps.
+timer and progress line below the images. The combined preview above samples the same minute at 5 fps.
+
+The [README](../README.md) plays all three scenes as separate, silent 60-second loops.
+The animated AVIFs include all 1,440 frames at 24 fps. The WebP fallback uses 8 fps.
+The loops can start at slightly different times as the files load. Use the MP4 for
+frame-by-frame synchronization and playback controls.
 
 | Time | Frame | What to look for |
 | --- | ---: | --- |

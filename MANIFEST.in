@@ -5,4 +5,4 @@ recursive-include results *.md *.py *.csv
 recursive-include tests *.py
 recursive-include fixtures *.py *.npz *.md
 recursive-include benchmarks *.py *.json *.md
-recursive-include docs/assets *.svg *.png *.webp
+recursive-include docs/assets *.svg *.png *.webp *.avif

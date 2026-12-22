@@ -2,13 +2,15 @@
 
 **Omar Ramadan · Sam Siavoshian** &nbsp; · &nbsp; December 2026
 
-[![Synchronized 60-second preview of a coastal walk, cherry blossoms and a jellyfish](docs/assets/preview.webp)](https://github.com/oramada/subquadratic-video-attention/releases/download/v0.2.0/synchronized.mp4)
+| Lighthouse | Cherry blossoms | Jellyfish |
+| :---: | :---: | :---: |
+| <picture><source type="image/avif" srcset="docs/assets/lighthouse.avif"><img src="docs/assets/lighthouse.webp" alt="A walker approaches a lighthouse on the coast" width="400"></picture> | <picture><source type="image/avif" srcset="docs/assets/blossoms.avif"><img src="docs/assets/blossoms.webp" alt="A walk under cherry blossoms with a mountain in the distance" width="400"></picture> | <picture><source type="image/avif" srcset="docs/assets/jellyfish.avif"><img src="docs/assets/jellyfish.webp" alt="A jellyfish drifts past stone arches and over the water" width="400"></picture> |
 
-[**Download the 60-second demo**](https://github.com/oramada/subquadratic-video-attention/releases/download/v0.2.0/synchronized.mp4) · [About the clips](docs/demo.md) · [Quickstart](#quickstart) · [CPU benchmarks](#cpu-scaling) · [Citation](#citation)
+[**Download the synchronized 60-second MP4**](https://github.com/oramada/subquadratic-video-attention/releases/download/v0.2.0/synchronized.mp4) · [About the clips](docs/demo.md) · [Quickstart](#quickstart) · [CPU benchmarks](#cpu-scaling) · [Citation](#citation)
 
 A one-minute shot at 640 × 384 produces 43,440 latent tokens in the paper's transformer.
 How can each query use the entire shot without scoring all 1.89 billion pairs per head?
-This repository implements two approaches in PyTorch. The synchronized clips above are
+This repository implements two approaches in PyTorch. The three one-minute loops above are
 qualitative examples. The measurements below come from separate experiments.
 
 ## Two ways to use the full shot
