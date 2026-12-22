@@ -8,6 +8,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/oramada/subquadratic-video-attention/blob/main/paper/beyond-top-k.pdf"><img src="https://img.shields.io/badge/Paper-PDF-b45309" alt="Read the paper (PDF)"></a>
   <a href="https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.4.0"><img src="https://img.shields.io/badge/version-0.4.0-075985" alt="Release v0.4.0"></a>
   <a href="https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5"><img src="https://img.shields.io/badge/Hugging%20Face-weights-007e80" alt="Hugging Face weights"></a>
   <a href="https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml"><img src="https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
@@ -176,13 +177,15 @@ use the [generation command](#generate-a-video) above.
 
 ## Citation
 
+[Download the paper (PDF, 26 pages)](https://raw.githubusercontent.com/oramada/subquadratic-video-attention/main/paper/beyond-top-k.pdf)
+
 ```bibtex
 @misc{ramadanSiavoshian2026beyondtopk,
   author = {Omar Ramadan and Sam Siavoshian},
   title  = {Beyond {Top-K}: Adaptive Spatiotemporal Summaries for Long-Video Attention},
   year   = {2026},
   note   = {Preprint},
-  url    = {https://github.com/oramada/subquadratic-video-attention}
+  url    = {https://github.com/oramada/subquadratic-video-attention/blob/main/paper/beyond-top-k.pdf}
 }
 ```
 
