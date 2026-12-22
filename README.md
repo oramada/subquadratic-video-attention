@@ -1,17 +1,92 @@
-# Subquadratic Attention for Minute-Scale Video Generation
+<p align="center">
+  <img src="docs/assets/banner.png" width="100%" alt="Subquadratic Video Attention — a jellyfish swims through a spiral of video frames">
+</p>
 
-**Omar Ramadan · Sam Siavoshian** &nbsp; · &nbsp; December 2026
+<p align="center">
+  <strong>Subquadratic Attention for Minute-Scale Video Generation</strong><br>
+  Omar Ramadan · Sam Siavoshian · December 2026
+</p>
+
+<p align="center">
+  <a href="https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/version-0.3.0-075985" alt="Release v0.3.0"></a>
+  <a href="https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5"><img src="https://img.shields.io/badge/Hugging%20Face-weights-007e80" alt="Hugging Face weights"></a>
+  <a href="https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml"><img src="https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+</p>
+
+**How can a video model look back across an entire minute?** At 640 × 384, the transformer
+processes 43,440 tokens per shot. Dense attention scores 1.89 billion pairs per head.
+These PyTorch examples explore two ways to keep the whole shot in view while scoring fewer pairs.
+
+[Try it on CPU](#quickstart) · [Load pretrained weights](#ltx-25-checkpoints) · [Results](#results-from-the-paper) · [Documentation](docs/README.md) · [Citation](#citation)
 
 | Lighthouse | Cherry blossoms | Jellyfish |
 | :---: | :---: | :---: |
 | <picture><source type="image/avif" srcset="docs/assets/lighthouse.avif"><img src="docs/assets/lighthouse.webp" alt="A walker approaches a lighthouse on the coast" width="400"></picture> | <picture><source type="image/avif" srcset="docs/assets/blossoms.avif"><img src="docs/assets/blossoms.webp" alt="A walk under cherry blossoms with a mountain in the distance" width="400"></picture> | <picture><source type="image/avif" srcset="docs/assets/jellyfish.avif"><img src="docs/assets/jellyfish.webp" alt="A jellyfish drifts past stone arches and over the water" width="400"></picture> |
 
-[**Download the synchronized 60-second MP4**](https://github.com/oramada/subquadratic-video-attention/releases/download/v0.2.0/synchronized.mp4) · [About the clips](docs/demo.md) · [Quickstart](#quickstart) · [CPU benchmarks](#cpu-scaling) · [Citation](#citation)
+[**Watch the synchronized 60-second MP4**](https://github.com/oramada/subquadratic-video-attention/releases/download/v0.2.0/synchronized.mp4) · [About the clips](docs/demo.md)
 
-A one-minute shot at 640 × 384 produces 43,440 latent tokens in the paper's transformer.
-How can each query use the entire shot without scoring all 1.89 billion pairs per head?
-This repository implements two approaches in PyTorch. The three one-minute loops above are
-qualitative examples. The measurements below come from separate experiments.
+The three loops illustrate continuous shots. The measurements below come from separate experiments.
+
+## Results from the paper
+
+| Experiment | Result | What was held fixed |
+| --- | --- | --- |
+| [Two-minute train shot](results/renders.csv) | **32.5% less time** · 8,676 s → 5,860 s | Same sparse checkpoint, prompt and seed. Routing and two object pools changed together. Subject motion was limited. |
+| [Adaptive refinement](results/refinement.csv) | **70.4% lower NMSE** · 0.04807 → 0.01425 | Same 12 recorded queries, 1,536 individual keys and at most 5,632 final terms. Intermediate work can differ. |
+| [Exact ranking](results/oracle.csv) | **19.5× lower NMSE** · 0.15878 → 0.00816 | Same 3,072 highest-scoring keys per head. The second run added 256 summaries. |
+
+The hierarchical model completed a separate one-minute lighthouse shot. The scenes differ,
+so their timings cannot be compared directly. NMSE divides the total squared output error
+by the total squared magnitude of the reference.
+
+[Method and equations](docs/methods.md) · [14 measurement tables](results/README.md) · [Release v0.3.0](https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.3.0)
+
+## Quickstart
+
+Run the [synthetic comparison](fixtures/README.md) on CPU with Python 3.10 or newer.
+
+```bash
+git clone https://github.com/oramada/subquadratic-video-attention.git
+cd subquadratic-video-attention
+python -m pip install -e ".[dev]"
+python -m fixtures.experiment
+```
+
+With at most 160 terms, the uniform summaries should give NMSE **0.003614** and adaptive
+refinement **0.001161**. The fixture includes its own inputs and expected outputs.
+
+[More examples](docs/GETTING_STARTED.md) · [Python API](docs/API.md) · [CPU benchmarks](#cpu-scaling)
+
+## LTX-2.5 checkpoints
+
+[**Get the weights on Hugging Face**](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5) · [All files](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5/tree/6ad52e390c44017c6bd71608c4a1e3ea6901d9be) · [Loader](src/video_attention/checkpoints.py)
+
+The [audiovisual study](results/audiovisual.csv) uses grouped attention inside a frozen
+LTX-2.5 transformer. The checkpoints below have a different layout from the motion and
+hierarchical operators. Sign in and accept the terms on the model page before downloading.
+
+| Loader name | Contents |
+| --- | --- |
+| [`p128`](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5/resolve/6ad52e390c44017c6bd71608c4a1e3ea6901d9be/video-p128.safetensors) | 128-probe video codebooks and query corrections used in the five- and twenty-second comparisons |
+| [`p60`](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5/resolve/6ad52e390c44017c6bd71608c4a1e3ea6901d9be/video-p60.safetensors) | 60-probe video baseline |
+| [Site adapters](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5/tree/6ad52e390c44017c6bd71608c4a1e3ea6901d9be/sites) | `audio_self`, `audio_text`, `video_text`, `audio_to_video`, `video_to_audio` |
+| [`stage1-rank8`](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5/resolve/6ad52e390c44017c6bd71608c4a1e3ea6901d9be/stage1-rank8.safetensors) | Optional LoRA from a separate five-call experiment that failed its automated fidelity test |
+
+Run one pretrained head on CPU from this checkout.
+
+```bash
+python -m pip install -e ".[weights]"
+hf auth login
+python examples/ltx25_codebook.py p128 --layer 0 --head 0
+```
+
+The [example](examples/ltx25_codebook.py) downloads only the selected video checkpoint
+and checks its SHA-256. Four synthetic queries against 2,048 keys produce an output of shape
+`(4, 128)`. Substitute `p60` or a local video Safetensors path to try another file.
+
+The [Python loader](docs/API.md#pretrained-weights) also reads local snapshots. Full video
+generation requires the [LTX-2.5 backbone](https://huggingface.co/Lightricks/LTX-2.5) and
+a separate inference pipeline.
 
 ## Two ways to use the full shot
 
@@ -24,102 +99,6 @@ individual observations and to pool appearance across frames. Every head shares 
 [content index](src/video_attention/index.py). After those keys are removed from the
 [space–time tree](src/video_attention/geometry.py), each query chooses which remaining
 regions to refine. Every key contributes exactly once.
-
-## Results from the paper
-
-| Experiment | Result | What was held fixed |
-| --- | --- | --- |
-| [Two-minute train shot](results/renders.csv) | **32.5% less time** · 8,676 s → 5,860 s | Same sparse checkpoint, prompt and seed. Routing and two object pools changed together. Subject motion was limited. |
-| [Adaptive refinement](results/refinement.csv) | **70.4% lower NMSE** · 0.04807 → 0.01425 | Same 12 recorded queries, 1,536 individual keys and at most 5,632 final terms. Intermediate work can differ. |
-| [Exact ranking](results/oracle.csv) | **19.5× lower NMSE** · 0.15878 → 0.00816 | Same 3,072 highest-scoring keys per head. The second run added 256 summaries. |
-
-The hierarchical model also completed a one-minute lighthouse shot on a different scene.
-The two generations do not provide a head-to-head timing comparison. NMSE is total squared
-output error divided by total squared reference magnitude.
-
-[Method and equations](docs/methods.md) · [14 measurement tables](results/README.md) · [Software release](https://github.com/oramada/subquadratic-video-attention/releases/tag/v0.2.0)
-
-## Quickstart
-
-Use Python 3.10 or newer and PyTorch 2.4 or newer. No pretrained weights or GPU are required.
-
-```bash
-git clone https://github.com/oramada/subquadratic-video-attention.git
-cd subquadratic-video-attention
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
-python -m fixtures.experiment
-```
-
-The [portable tensor sample](fixtures/README.md) includes synthetic queries, keys, values,
-fixed selections and independently computed outputs. The check should report NMSE **0.003614**
-for uniform summaries and **0.001161** for adaptive refinement. Both use at most 160 terms.
-The sample checks the method on public inputs. It is independent of the private 12-query study.
-
-```bash
-python examples/compare.py                        # Hold the selected keys fixed
-python examples/compare.py --profile minute       # 12 synthetic queries, 43,440 keys
-python examples/compare.py --profile two-minutes  # 12 synthetic queries, 86,640 keys
-python examples/motion.py                         # Fit a toy two-object crossing
-python results/check.py                           # Recompute ratios from recorded tables
-python -m pytest -q
-```
-
-## Use the operators
-
-The tensor layout is `[batch, heads, tokens, channels]`. Flatten the latent grid in
-`(time, height, width)` order with width varying fastest. This example uses small budgets.
-[Method notes](docs/methods.md) give the paper settings and the meaning of each budget.
-
-```python
-import torch
-from video_attention import (
-    MotionAttention,
-    MotionConfig,
-    Refinement,
-    SearchConfig,
-    hierarchical_attention,
-)
-
-torch.manual_seed(7)
-grid = (8, 4, 8)
-q, k, v = torch.randn(3, 1, 2, 256, 32)
-motion = MotionAttention(head_dim=32, config=MotionConfig(routed_keys=32, cap=48))
-
-with torch.inference_mode():
-    routed = motion(q, k, v, grid)
-    hierarchical = hierarchical_attention(
-        q,
-        k,
-        v,
-        grid,
-        search=SearchConfig(topk=16, prototypes=8, probes=2, leaf_capacity=8),
-        refinement=Refinement(start_depth=2, max_depth=7, splits=8),
-    )
-
-assert routed.shape == hierarchical.shape == v.shape
-```
-
-For a fixed-support experiment, pass `selected=` with distinct key indices per query.
-This bypasses content search so you can change refinement alone. See the
-[worked example](docs/methods.md#one-split) and [tests](tests/test_hierarchical.py).
-
-## LTX-2 integration
-
-```bash
-python -m pip install -e ".[integration]"
-python examples/ltx2.py
-```
-
-The [offline example](examples/ltx2.py) swaps the video self-attention processor in a small,
-randomly initialized Diffusers LTX-2 transformer. It keeps the original projections, rotary
-encoding, head gates, audio attention and cross-attention. It checks dense parity, runs each
-operator, then restores the original processor. The example supports unmasked, unperturbed
-video self-attention. It tests the model interface without generating a video.
-
-The motion adapter starts untrained. The private checkpoints, full activation banks, training
-clips, optimized GPU kernels and diffusion pipeline are outside this code release.
 
 ## CPU scaling
 
@@ -145,4 +124,4 @@ use reduced budgets and do not compare output quality.
 }
 ```
 
-[![Tests](https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml/badge.svg)](https://github.com/oramada/subquadratic-video-attention/actions/workflows/test.yml)
+[Documentation](docs/README.md) · [Examples](examples/) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/oramada/subquadratic-video-attention/issues)
