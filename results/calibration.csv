@@ -1,0 +1,13 @@
+metric,start,end
+Total objective,9.61081,8.65628
+Identity loss,3.71590,3.71165
+Assignment loss,3.39591,3.39175
+Motion loss,3.17690,2.23572
+Position loss,2.42121,1.48728
+Velocity loss,0.29317,0.29368
+Acceleration loss,0.41872,0.42043
+Direction loss,1.01260,0.97818
+Routing relative coverage,0.62185,0.62437
+Soft-to-hard agreement,0.97797,0.97443
+Top-(K) support agreement,0.31993,0.32275
+Routing dense-output MSE,0.36357,0.36334

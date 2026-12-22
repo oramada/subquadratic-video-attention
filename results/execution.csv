@@ -1,0 +1,9 @@
+component,seconds
+assignment,0.1224
+pooling,0.0307
+route_and_tail,0.6849
+pack,0.0129
+group,0.0608
+inverse,0.0193
+exact,0.3255
+merge,0.0643

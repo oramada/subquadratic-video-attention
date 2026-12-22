@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using this code."
+title: "Subquadratic Attention for Minute-Scale Video Generation"
+authors:
+  - family-names: Ramadan
+    given-names: Omar
+type: software
+version: 0.1.0
+repository-code: "https://github.com/oramada/subquadratic-video-attention"
+preferred-citation:
+  type: unpublished
+  title: "Subquadratic Attention for Minute-Scale Video Generation"
+  authors:
+    - family-names: Ramadan
+      given-names: Omar
+  year: 2026

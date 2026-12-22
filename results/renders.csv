@@ -1,0 +1,4 @@
+variant,seconds,mean_anchor,final_anchor,color,red_area,red_speed,frame_difference,peak_cut,video_self_calls,dense_fallbacks,dense_blends
+control,8676.41,0.76814,0.43001,0.90912,31.85,0.54906,0.02181,0.23638,528,0,0
+motion,5860.16,0.80596,0.52084,0.91605,113.73,0.65661,0.00979,0.15785,528,0,0
+step100,6477.51,0.82468,0.55047,0.88844,91.61,0.74722,0.01014,0.22196,528,0,0
