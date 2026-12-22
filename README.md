@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Beyond Top-K: Adaptive Spatiotemporal Summaries for Long-Video Attention</strong><br>
-  Omar Ramadan · Sam Siavoshian · December 2026
+  Omar Ramadan (<a href="https://x.com/cordobasunset" title="@cordobasunset on X">X</a> · <a href="https://orcid.org/0009-0005-7446-7062" title="ORCID iD 0009-0005-7446-7062">ORCID</a>) · Sam Siavoshian · December 2026
 </p>
 
 <p align="center">
