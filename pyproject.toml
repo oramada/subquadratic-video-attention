@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subquadratic-video-attention"
-version = "0.1.0"
+version = "0.2.0"
 description = "PyTorch reference operators for Subquadratic Attention for Minute-Scale Video Generation"
 authors = [{name = "Omar Ramadan"}]
 requires-python = ">=3.10"
@@ -12,6 +12,8 @@ readme = "README.md"
 dependencies = ["torch>=2.4"]
 
 [project.optional-dependencies]
+integration = ["diffusers==0.39.0"]
+plots = ["matplotlib>=3.8"]
 dev = ["numpy>=1.26", "pytest>=8", "ruff>=0.9", "build>=1.2"]
 
 [project.urls]
@@ -19,6 +21,7 @@ Repository = "https://github.com/oramada/subquadratic-video-attention"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 96

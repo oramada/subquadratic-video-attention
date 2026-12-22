@@ -1,0 +1,349 @@
+{
+  "cpu": "Apple M4 Pro",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "python": "3.12.12",
+  "threads": 4,
+  "warmups": 1,
+  "repeats": 5,
+  "seed": 2026,
+  "shape": "[1, 1, N, 32]",
+  "dtype": "float32",
+  "measurements": [
+    {
+      "operator": "Dense SDPA",
+      "tokens": 512,
+      "median_ms": 0.091208,
+      "samples_ms": [
+        0.122042,
+        0.100625,
+        0.090709,
+        0.088416,
+        0.091208
+      ],
+      "peak_rss_mib": 208.125,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 512,
+      "median_ms": 4.763916,
+      "samples_ms": [
+        5.306209,
+        4.565917,
+        4.763916,
+        5.162083,
+        4.477291
+      ],
+      "peak_rss_mib": 254.671875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 512,
+      "median_ms": 24.354916,
+      "samples_ms": [
+        25.409375,
+        25.421959,
+        24.354916,
+        24.143583,
+        24.2745
+      ],
+      "peak_rss_mib": 272.203125,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 1024,
+      "median_ms": 0.251667,
+      "samples_ms": [
+        0.243459,
+        0.273875,
+        0.256,
+        0.238042,
+        0.251667
+      ],
+      "peak_rss_mib": 210.0,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 1024,
+      "median_ms": 8.618208,
+      "samples_ms": [
+        8.618208,
+        8.191042,
+        8.37625,
+        9.385292,
+        8.9345
+      ],
+      "peak_rss_mib": 255.0,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 1024,
+      "median_ms": 52.021167,
+      "samples_ms": [
+        51.782292,
+        52.021167,
+        52.748917,
+        51.42525,
+        52.808958
+      ],
+      "peak_rss_mib": 283.71875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 2048,
+      "median_ms": 0.866583,
+      "samples_ms": [
+        0.866583,
+        0.824458,
+        1.247584,
+        0.880167,
+        0.842834
+      ],
+      "peak_rss_mib": 210.6875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 2048,
+      "median_ms": 16.826417,
+      "samples_ms": [
+        17.008875,
+        16.826417,
+        16.126417,
+        16.512083,
+        17.109833
+      ],
+      "peak_rss_mib": 255.234375,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 2048,
+      "median_ms": 109.249917,
+      "samples_ms": [
+        110.017166,
+        109.630417,
+        108.690625,
+        109.179709,
+        109.249917
+      ],
+      "peak_rss_mib": 285.1875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 4096,
+      "median_ms": 3.109542,
+      "samples_ms": [
+        3.034875,
+        2.928292,
+        3.117792,
+        3.239,
+        3.109542
+      ],
+      "peak_rss_mib": 212.296875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 4096,
+      "median_ms": 33.613042,
+      "samples_ms": [
+        33.613042,
+        34.543375,
+        34.680125,
+        33.186834,
+        32.936584
+      ],
+      "peak_rss_mib": 263.46875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 4096,
+      "median_ms": 229.83,
+      "samples_ms": [
+        229.734792,
+        230.424042,
+        233.090167,
+        227.432542,
+        229.83
+      ],
+      "peak_rss_mib": 314.703125,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 8192,
+      "median_ms": 11.977792,
+      "samples_ms": [
+        12.451,
+        11.977792,
+        11.627667,
+        11.868417,
+        17.747167
+      ],
+      "peak_rss_mib": 217.859375,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 8192,
+      "median_ms": 66.569916,
+      "samples_ms": [
+        67.918416,
+        66.454375,
+        66.293625,
+        67.281375,
+        66.569916
+      ],
+      "peak_rss_mib": 271.9375,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 8192,
+      "median_ms": 457.548083,
+      "samples_ms": [
+        462.074833,
+        464.14425,
+        457.548083,
+        447.996166,
+        450.985417
+      ],
+      "peak_rss_mib": 309.6875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 16384,
+      "median_ms": 49.318125,
+      "samples_ms": [
+        55.6995,
+        49.318125,
+        49.074042,
+        52.381459,
+        46.903166
+      ],
+      "peak_rss_mib": 223.015625,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 16384,
+      "median_ms": 134.102625,
+      "samples_ms": [
+        131.003542,
+        134.102625,
+        135.194084,
+        135.40475,
+        130.8525
+      ],
+      "peak_rss_mib": 289.78125,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 16384,
+      "median_ms": 975.536792,
+      "samples_ms": [
+        982.575792,
+        961.623125,
+        979.104834,
+        975.536792,
+        967.470125
+      ],
+      "peak_rss_mib": 337.359375,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 32768,
+      "median_ms": 198.620625,
+      "samples_ms": [
+        201.103042,
+        197.222458,
+        210.98425,
+        196.241084,
+        198.620625
+      ],
+      "peak_rss_mib": 234.875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 32768,
+      "median_ms": 299.020167,
+      "samples_ms": [
+        299.020167,
+        302.690667,
+        302.486333,
+        295.771084,
+        298.801459
+      ],
+      "peak_rss_mib": 323.921875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 32768,
+      "median_ms": 1999.727583,
+      "samples_ms": [
+        1966.065791,
+        1999.727583,
+        2025.055167,
+        1988.975042,
+        2016.833834
+      ],
+      "peak_rss_mib": 359.1875,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Dense SDPA",
+      "tokens": 65536,
+      "median_ms": 746.827042,
+      "samples_ms": [
+        756.38,
+        744.667833,
+        743.805125,
+        752.197916,
+        746.827042
+      ],
+      "peak_rss_mib": 256.640625,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Motion",
+      "tokens": 65536,
+      "median_ms": 603.743334,
+      "samples_ms": [
+        617.737166,
+        604.960916,
+        603.743334,
+        600.985542,
+        601.48675
+      ],
+      "peak_rss_mib": 400.453125,
+      "torch": "2.16.0"
+    },
+    {
+      "operator": "Hierarchical",
+      "tokens": 65536,
+      "median_ms": 4459.280666,
+      "samples_ms": [
+        4459.280666,
+        4536.168667,
+        4427.459083,
+        4442.107375,
+        4533.640375
+      ],
+      "peak_rss_mib": 439.09375,
+      "torch": "2.16.0"
+    }
+  ]
+}

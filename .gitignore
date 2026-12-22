@@ -13,3 +13,6 @@ dist/
 *.pth
 *.safetensors
 *.mp4
+/scaling.json
+/scaling.png
+/sample.npz

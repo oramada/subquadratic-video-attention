@@ -5,7 +5,7 @@ authors:
   - family-names: Ramadan
     given-names: Omar
 type: software
-version: 0.1.0
+version: 0.2.0
 repository-code: "https://github.com/oramada/subquadratic-video-attention"
 preferred-citation:
   type: unpublished
@@ -13,4 +13,6 @@ preferred-citation:
   authors:
     - family-names: Ramadan
       given-names: Omar
+    - family-names: Siavoshian
+      given-names: Sam
   year: 2026

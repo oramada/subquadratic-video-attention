@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 560" width="1152" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">Two routes through a video attention layer</title>
+  <desc id="desc">Motion routing shares two object assignments between tracking and appearance pooling. Hierarchical attention retrieves keys by content, removes them from regional statistics and splits high-priority regions. Both return an output for every query.</desc>
+  <defs>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif;fill:#122f47}
+      .method {font-size:26px;font-weight:700}
+      .label {font-size:20px;font-weight:700}
+      .body {font-size:18px;fill:#405970}
+      .small {font-size:16px;fill:#405970}
+      .arrow {fill:none;stroke:#577589;stroke-width:2.5;marker-end:url(#tip)}
+      .frame {fill:#fff;stroke:#acc3d1;stroke-width:1.6}
+      .sea {fill:#007c76}
+      .ochre {fill:#c65d17}
+      .line {fill:none;stroke:#7795a8;stroke-width:1.6}
+    </style>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#577589"/></marker>
+    <pattern id="grid" width="26" height="22" patternUnits="userSpaceOnUse">
+      <rect width="26" height="22" fill="#e5eef5" stroke="white" stroke-width="2"/>
+    </pattern>
+    <g id="keys">
+      <circle cx="0" cy="0" r="7"/><circle cx="23" cy="0" r="7"/><circle cx="46" cy="0" r="7"/><circle cx="69" cy="0" r="7"/>
+    </g>
+  </defs>
+  <rect width="1152" height="560" rx="18" fill="#f5f9fb"/>
+  <g transform="translate(30,38)">
+    <text class="method">Motion routing</text>
+    <text class="body" x="1090" text-anchor="end">One route shared across heads</text>
+    <path d="M0 18H1092" stroke="#c5d7e1"/>
+    <g transform="translate(4,50)">
+      <rect class="frame" width="59" height="88" rx="6"/>
+      <rect class="frame" x="72" width="59" height="88" rx="6"/>
+      <rect class="frame" x="144" width="59" height="88" rx="6"/>
+      <path d="M22 24 97 47 183 71" stroke="#007c76" stroke-dasharray="5 4" stroke-width="3" fill="none"/>
+      <path d="M38 69 112 36 162 17" stroke="#c65d17" stroke-dasharray="5 4" stroke-width="3" fill="none"/>
+      <g class="sea"><circle cx="22" cy="24" r="10"/><circle cx="97" cy="47" r="10"/><circle cx="183" cy="71" r="10"/></g>
+      <g class="ochre"><circle cx="38" cy="69" r="9"/><circle cx="112" cy="36" r="9"/><circle cx="162" cy="17" r="9"/></g>
+    </g>
+    <text x="105" y="179" text-anchor="middle" class="label">Assign objects</text>
+    <text x="105" y="206" text-anchor="middle" class="body">Across all frames</text>
+    <path class="arrow" d="M218 94H243V58H282"/><path class="arrow" d="M243 94V133H282"/>
+    <g transform="translate(297,30)">
+      <rect width="250" height="56" rx="9" fill="#d7eeed"/>
+      <text x="125" y="35" text-anchor="middle" class="label">Predict motion</text>
+      <rect y="75" width="250" height="56" rx="9" fill="#fce6d2"/>
+      <text x="125" y="110" text-anchor="middle" class="label">Pool appearance</text>
+      <path class="arrow" d="M262 28H305"/><path class="arrow" d="M262 103H305"/>
+    </g>
+    <g transform="translate(628,51)">
+      <g class="sea"><use href="#keys"/><use href="#keys" x="91"/></g>
+      <text x="80" y="30" class="body" text-anchor="middle">Routed tokens</text>
+      <rect x="42" y="62" width="30" height="25" rx="5" class="sea"/>
+      <rect x="88" y="62" width="30" height="25" rx="5" class="ochre"/>
+      <text x="80" y="113" class="body" text-anchor="middle">Object slots</text>
+    </g>
+    <path d="M815 58H838V95H878" class="arrow"/><path d="M815 133H838V95" fill="none" stroke="#577589" stroke-width="2.5"/>
+    <rect x="893" y="43" width="199" height="106" rx="12" fill="#163c57"/>
+    <text x="992" y="85" class="label" text-anchor="middle" style="fill:#fff">Joint softmax</text>
+    <text x="992" y="114" class="small" text-anchor="middle" style="fill:#d9f0f2">Per attention head</text>
+    <text x="1092" y="206" text-anchor="end" class="body">Local neighbors and memory slots enter the same sum.</text>
+  </g>
+  <g transform="translate(30,313)">
+    <text class="method">Hierarchical attention</text>
+    <text class="body" x="1090" text-anchor="end">One partition per query and head</text>
+    <path d="M0 18H1092" stroke="#c5d7e1"/>
+    <g transform="translate(7,47)">
+      <g fill="#9db6c7"><use href="#keys" x="12" y="14"/><use href="#keys" x="107" y="14"/><use href="#keys" x="12" y="44"/><use href="#keys" x="107" y="44"/><use href="#keys" x="12" y="74"/><use href="#keys" x="107" y="74"/></g>
+      <g class="ochre"><circle cx="58" cy="14" r="8"/><circle cx="130" cy="44" r="8"/><circle cx="12" cy="74" r="8"/></g>
+    </g>
+    <path class="arrow" d="M214 92H270"/><path class="arrow" d="M493 92H549"/><path class="arrow" d="M773 92H829"/>
+    <g transform="translate(293,47)">
+      <rect width="182" height="88" fill="url(#grid)"/>
+      <g fill="#fff" stroke="#c65d17" stroke-width="2"><circle cx="39" cy="11" r="7"/><circle cx="143" cy="55" r="7"/><circle cx="65" cy="77" r="7"/></g>
+    </g>
+    <g transform="translate(572,47)">
+      <rect width="182" height="88" fill="#c5ebe5"/>
+      <rect x="91" width="91" height="88" fill="#87d1c8"/>
+      <path d="M91 0V88M0 44H182M136.5 0V88M91 66H182M159 44V88M114 44V88" stroke="#fff" stroke-width="3" fill="none"/>
+      <g fill="#fff" stroke="#c65d17" stroke-width="2"><circle cx="39" cy="11" r="7"/><circle cx="143" cy="55" r="7"/><circle cx="65" cy="77" r="7"/></g>
+    </g>
+    <g transform="translate(866,54)">
+      <g class="ochre"><circle cx="15" cy="12" r="8"/><circle cx="42" cy="12" r="8"/><circle cx="69" cy="12" r="8"/></g>
+      <text x="94" y="18" class="body">Exact keys</text>
+      <g class="sea"><rect x="5" y="49" width="29" height="24" rx="4"/><rect x="39" y="49" width="18" height="24" rx="4"/><rect x="62" y="49" width="14" height="24" rx="4"/></g>
+      <text x="94" y="68" class="body">Summaries</text>
+    </g>
+    <g text-anchor="middle">
+      <text class="label" x="102" y="176">Retrieve by content</text><text x="102" y="204" class="body">Keep distinct keys</text>
+      <text class="label" x="384" y="176">Subtract matches</text><text x="384" y="204" class="body">Update counts and sums</text>
+      <text class="label" x="663" y="176">Split selected cells</text><text x="663" y="204" class="body">Rank by mass × variance</text>
+      <text class="label" x="972" y="176">Combine contributions</text><text x="972" y="204" class="body">Count every key once</text>
+    </g>
+  </g>
+</svg>
