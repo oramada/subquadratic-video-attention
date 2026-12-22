@@ -91,9 +91,27 @@ def save_video(video, audio, frames, tiling, output: Path):
         temp.replace(output)
 
 
+def decode_tiling(target, vae_path, args):
+    from ltx_core.model.video_vae import AUTO_TILING
+    from ltx_pipelines.utils.helpers import tiling_config_for_vae
+
+    if target.type != "mps":
+        return AUTO_TILING
+    # The upstream auto planner reports zero available bytes outside CUDA.
+    # Limit the tile size so the decoder shares unified memory with the OS.
+    available = torch.mps.recommended_max_memory() - torch.mps.driver_allocated_memory()
+    return tiling_config_for_vae(
+        vae_path,
+        height=args.height,
+        width=args.width,
+        num_frames=args.frames,
+        device=target,
+        free_bytes=max(0, min(available, 8 * 1024**3)),
+    )
+
+
 @torch.inference_mode()
 def render(args, target, weights, paths):
-    from ltx_core.model.video_vae import AUTO_TILING
     from ltx_pipelines.distilled import DistilledPipeline
     from ltx_pipelines.utils.model_paths import ModelPaths
     from ltx_pipelines.utils.types import OffloadMode
@@ -123,7 +141,7 @@ def render(args, target, weights, paths):
         num_frames=args.frames,
         frame_rate=float(FPS),
         images=[],
-        tiling_config=AUTO_TILING,
+        tiling_config=decode_tiling(target, model_paths.video_vae(), args),
     )
     p128.verify()
     if frames != args.frames:

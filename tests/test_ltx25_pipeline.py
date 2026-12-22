@@ -61,3 +61,19 @@ def test_gemma_processor_dependencies():
     from transformers import Gemma4UnifiedProcessor
 
     assert callable(Gemma4UnifiedProcessor)
+
+
+def test_mps_tiling_uses_unified_memory_budget(monkeypatch):
+    from ltx_core.model.video_vae import AUTO_TILING
+    from ltx_pipelines.utils import helpers
+
+    from video_attention.generate import decode_tiling
+
+    args = SimpleNamespace(height=384, width=640, frames=121)
+    monkeypatch.setattr(torch.mps, "recommended_max_memory", lambda: 8 * 1024**3)
+    monkeypatch.setattr(torch.mps, "driver_allocated_memory", lambda: 2 * 1024**3)
+    monkeypatch.setattr(helpers, "tiling_config_for_vae", lambda path, **kwargs: kwargs)
+    config = decode_tiling(torch.device("mps"), "vae", args)
+    assert config["free_bytes"] == 6 * 1024**3
+    assert config["num_frames"] == 121
+    assert decode_tiling(torch.device("cuda"), "vae", args) is AUTO_TILING
