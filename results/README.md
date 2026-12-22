@@ -1,6 +1,6 @@
 # Measurements from the paper
 
-These 14 tables contain the numeric observations in the December 2026 manuscript archive. Run
+These 14 tables contain selected measurements from the December 2026 paper. Run
 `python results/check.py` from the repository root to recompute selected comparisons. The script
 uses the Python standard library. It reads recorded measurements and performs arithmetic only.
 
@@ -20,6 +20,21 @@ uses the Python standard library. It reads recorded measurements and performs ar
 | [regional](regional.csv) | 97-frame denoising runs with an intervention in layers 0–39 of the last three passes. |
 | [execution](execution.csv) | Component medians for grouped execution in layer 5, in seconds. |
 | [audiovisual](audiovisual.csv) | Separate five- and twenty-second audiovisual experiments. |
+
+## Table 10 correction
+
+The paper notes that the public CSV omitted the mass-only result at 5,632 terms.
+The [original CSV at v0.4.0](https://github.com/oramada/subquadratic-video-attention/blob/v0.4.0/results/refinement.csv)
+has seven rows. The [current CSV](refinement.csv) includes all eight. We recovered
+the missing aggregate from the recorded experiment at depth 16 with up to 512 splits per
+level. It rounds to cosine **0.99298** and NMSE **0.01603**.
+
+On the same 12 development queries at that width, ranking regions by attention
+mass alone accounts for **94.7%** of the total NMSE decrease from uniform grouping
+to mass times variance. Adding variance reduces the remaining error by **11.1%**
+relative to mass alone. The larger panels evaluated only one policy each.
+
+## Interpreting the comparisons
 
 The train comparison changes routing and two appearance slots together. It is one matched pair.
 The one-minute lighthouse generation used the hierarchical operator on a different scene. The

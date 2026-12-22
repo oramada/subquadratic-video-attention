@@ -47,10 +47,14 @@ def check() -> None:
 
     refinement = {(r["rule"], int(r["depth"]), int(r["beam"])): r for r in read("refinement")}
     uniform = refinement["uniform", 12, 0]
+    mass = refinement["mass", 16, 512]
     adaptive = refinement["mass_variance", 16, 512]
-    if uniform["width"] != adaptive["width"] or int(uniform["width"]) != 5632:
+    if any(int(row["width"]) != 5632 for row in (uniform, mass, adaptive)):
         raise ValueError("unequal or unexpected refinement budgets")
     report("Equal-width NMSE reduction (%)", reduction(uniform["nmse"], adaptive["nmse"]), 70.4)
+    u, m, a = (float(row["nmse"]) for row in (uniform, mass, adaptive))
+    report("Share of total NMSE decrease from mass alone (%)", 100 * (u - m) / (u - a), 94.7)
+    report("NMSE reduction vs. mass alone (%)", reduction(mass["nmse"], adaptive["nmse"]), 11.1)
     for (rule, depth, beam), row in refinement.items():
         if rule != "uniform":
             bound = 64 + sum(min(beam, 2**j) for j in range(6, depth))
