@@ -17,7 +17,7 @@
 processes 43,440 tokens per shot. Dense attention scores 1.89 billion pairs per head.
 These PyTorch examples explore two ways to keep the whole shot in view while scoring fewer pairs.
 
-[Try it on CPU](#quickstart) · [Load pretrained weights](#ltx-25-checkpoints) · [Results](#results-from-the-paper) · [Documentation](docs/README.md) · [Citation](#citation)
+[Generate a video](#generate-a-video) · [Try it on CPU](#quickstart) · [Load pretrained weights](#ltx-25-checkpoints) · [Results](#results-from-the-paper) · [Documentation](docs/README.md) · [Citation](#citation)
 
 | Lighthouse | Cherry blossoms | Jellyfish |
 | :---: | :---: | :---: |
@@ -26,6 +26,25 @@ These PyTorch examples explore two ways to keep the whole shot in view while sco
 [**Watch the synchronized 60-second MP4**](https://github.com/oramada/subquadratic-video-attention/releases/download/v0.2.0/synchronized.mp4) · [About the clips](docs/demo.md)
 
 The three loops illustrate continuous shots. The measurements below come from separate experiments.
+
+## Generate a video
+
+Run this from any directory with [uv](https://docs.astral.sh/uv/) and a BF16 CUDA GPU
+or Apple Silicon. It writes **jellyfish.mp4** with audio, about five seconds at 640 × 384.
+
+**One-time setup** — Accept the terms for [LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5)
+and [our P128 weights](https://huggingface.co/SunsetOnCordoba/subquadratic-video-attention-ltx-2.5).
+Sign in with `uvx --from huggingface_hub hf auth login` or set `HF_TOKEN`.
+
+```bash
+uvx --no-sources --python 3.12 --from 'subquadratic-video-attention[generate] @ git+https://github.com/oramada/subquadratic-video-attention.git' sva-generate --prompt "A translucent jellyfish pulses in deep blue water. Sunlight ripples overhead. Quiet underwater ambience." --output jellyfish.mp4
+```
+
+The first run downloads about **71.3 GB** of weights. Later runs reuse the Hugging Face
+cache. The generator verifies that P128 ran in all 48 video layers on all 11 passes.
+For a shorter test, add `--frames 25 --width 384 --height 256`.
+
+[Generation options, hardware and limits](docs/generate.md) · [P128 implementation](src/video_attention/ltx25.py)
 
 ## Results from the paper
 
@@ -84,9 +103,8 @@ The [example](examples/ltx25_codebook.py) downloads only the selected video chec
 and checks its SHA-256. Four synthetic queries against 2,048 keys produce an output of shape
 `(4, 128)`. Substitute `p60` or a local video Safetensors path to try another file.
 
-The [Python loader](docs/API.md#pretrained-weights) also reads local snapshots. Full video
-generation requires the [LTX-2.5 backbone](https://huggingface.co/Lightricks/LTX-2.5) and
-a separate inference pipeline.
+The [Python loader](docs/API.md#pretrained-weights) also reads local snapshots. For a complete MP4,
+use the [generation command](#generate-a-video) above.
 
 ## Two ways to use the full shot
 

@@ -11,11 +11,21 @@ requires-python = ">=3.10"
 readme = "README.md"
 dependencies = ["torch>=2.4"]
 
+[project.scripts]
+sva-generate = "video_attention.generate:main"
+
 [project.optional-dependencies]
+generate = [
+    "huggingface_hub>=1.0",
+    "safetensors>=0.4.3",
+    "transformers==5.14.1",
+    "ltx-core @ git+https://github.com/Lightricks/LTX-2.git@fd4ded7f2d88d3da713abcdd4ad41ecc4a9314ca#subdirectory=packages/ltx-core",
+    "ltx-pipelines @ git+https://github.com/Lightricks/LTX-2.git@fd4ded7f2d88d3da713abcdd4ad41ecc4a9314ca#subdirectory=packages/ltx-pipelines",
+]
 weights = ["huggingface_hub>=0.34", "safetensors>=0.4.3"]
 integration = ["diffusers==0.39.0"]
 plots = ["matplotlib>=3.8"]
-dev = ["safetensors>=0.4.3", "numpy>=1.26", "pytest>=8", "ruff>=0.9", "build>=1.2"]
+dev = ["huggingface_hub>=1.0", "safetensors>=0.4.3", "numpy>=1.26", "pytest>=8", "ruff>=0.9", "build>=1.2"]
 
 [project.urls]
 Repository = "https://github.com/oramada/subquadratic-video-attention"

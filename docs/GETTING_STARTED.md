@@ -2,6 +2,8 @@
 
 Run these commands in a terminal. On Windows, use `.venv\Scripts\activate` to activate the environment.
 
+[Generate a video with P128](generate.md) or run the CPU examples below.
+
 ## Quickstart
 
 Use Python 3.10 or newer and PyTorch 2.4 or newer. No pretrained weights or GPU are required.
