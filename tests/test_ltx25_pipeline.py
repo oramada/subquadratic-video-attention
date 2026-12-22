@@ -54,3 +54,10 @@ def test_ltx_audio_video_mux(tmp_path):
     with av.open(str(path)) as movie:
         assert len(list(movie.decode(video=0))) == 9
         assert movie.streams.audio[0].duration > 0
+
+
+def test_gemma_processor_dependencies():
+    # Transformers imports torchvision lazily, even for a text-only prompt.
+    from transformers import Gemma4UnifiedProcessor
+
+    assert callable(Gemma4UnifiedProcessor)

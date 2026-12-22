@@ -19,6 +19,7 @@ generate = [
     "huggingface_hub>=1.0",
     "safetensors>=0.4.3",
     "transformers==5.14.1",
+    "torchvision",
     "ltx-core @ git+https://github.com/Lightricks/LTX-2.git@fd4ded7f2d88d3da713abcdd4ad41ecc4a9314ca#subdirectory=packages/ltx-core",
     "ltx-pipelines @ git+https://github.com/Lightricks/LTX-2.git@fd4ded7f2d88d3da713abcdd4ad41ecc4a9314ca#subdirectory=packages/ltx-pipelines",
 ]
